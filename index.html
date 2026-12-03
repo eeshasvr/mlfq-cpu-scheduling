@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLFQ CPU SCHEDULER | Multilevel Feedback Queue Simulator</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="dark">
+
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <a href="#" class="brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <rect x="9" y="9" width="6" height="6" />
+                        <line x1="9" y1="1" x2="9" y2="4" />
+                        <line x1="15" y1="1" x2="15" y2="4" />
+                        <line x1="9" y1="20" x2="9" y2="23" />
+                        <line x1="15" y1="20" x2="15" y2="23" />
+                        <line x1="20" y1="9" x2="23" y2="9" />
+                        <line x1="20" y1="14" x2="23" y2="14" />
+                        <line x1="1" y1="9" x2="4" y2="9" />
+                        <line x1="1" y1="14" x2="4" y2="14" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">MLFQ CPU SCHEDULER</div>
+                </div>
+                <span class="brand-badge">B.Tech OS Project</span>
+            </a>
+
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="tab-simulator">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Simulator
+                </button>
+                <button class="nav-btn" data-tab="tab-analytics">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    Gantt &amp; Metrics
+                </button>
+                <button class="nav-btn" data-tab="tab-learn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+                    Learn MLFQ
+                </button>
+                <button class="theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                    <span id="themeIcon">☀️</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- ==================== TAB 1: SIMULATOR ==================== -->
+        <section id="tab-simulator" class="tab-content active">
+
+            <!-- Hero Overview Card -->
+            <div class="hero-card">
+                <div class="hero-header">
+                    <div class="hero-text">
+                        <div style="font-size:0.8rem; font-weight:700; color:#38bdf8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">
+                            Operating Systems End-Semester Project
+                        </div>
+                        <h1>Multilevel Feedback Queue (MLFQ) CPU Scheduler</h1>
+                        <p style="margin-bottom:0.75rem;">
+                            <strong>CPU Scheduling</strong> is the OS mechanism that determines which ready process gets the CPU core. The <strong>Multilevel Feedback Queue (MLFQ)</strong> optimizes turnaround and response times by dynamically adjusting process priority based on runtime execution behavior—favoring short interactive jobs in high-priority Round Robin queues while demoting long batch jobs.
+                        </p>
+                        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+                            <button class="btn btn-primary" id="heroStartBtn" style="padding:0.7rem 1.4rem; font-size:0.95rem;">
+                                ▶ Start Simulation
+                            </button>
+                            <button class="btn btn-secondary" onclick="document.querySelector('[data-tab=tab-learn]').click();" style="padding:0.7rem 1.2rem;">
+                                📖 Learn MLFQ Concepts
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat-pill">
+                            <span class="icon">⚡</span>
+                            <div>
+                                <div class="label">Priority Levels</div>
+                                <div class="val">3 Feedback Queues</div>
+                            </div>
+                        </div>
+                        <div class="hero-stat-pill">
+                            <span class="icon">🔄</span>
+                            <div>
+                                <div class="label">Algorithms</div>
+                                <div class="val">RR (Q1, Q2) + FCFS (Q3)</div>
+                            </div>
+                        </div>
+                        <div class="hero-stat-pill">
+                            <span class="icon">🛡️</span>
+                            <div>
+                                <div class="label">Starvation Defense</div>
+                                <div class="val">Periodic Priority Boost</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration & Process Input (Grid 2-col) -->
+            <div class="grid-2">
+
+                <!-- 1. Queue Configuration Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">⚙️</span>
+                            Queue Configuration
+                        </div>
+                        <span class="queue-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">3-Tier Feedback</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+
+                            <!-- Queue 1 -->
+                            <div class="queue-config-item q1">
+                                <div class="queue-config-header">
+                                    <h4>Queue 1 (Highest Priority)</h4>
+                                    <span class="queue-badge" style="background:#3b82f6; color:white;">Round Robin</span>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="q1Quantum">Time Quantum (tq₁):</label>
+                                    <input type="number" id="q1Quantum" class="form-input" min="1" max="20" value="2">
+                                </div>
+                            </div>
+
+                            <!-- Queue 2 -->
+                            <div class="queue-config-item q2">
+                                <div class="queue-config-header">
+                                    <h4>Queue 2 (Medium Priority)</h4>
+                                    <span class="queue-badge" style="background:#8b5cf6; color:white;">Round Robin</span>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="q2Quantum">Time Quantum (tq₂):</label>
+                                    <input type="number" id="q2Quantum" class="form-input" min="1" max="50" value="4">
+                                </div>
+                            </div>
+
+                            <!-- Queue 3 -->
+                            <div class="queue-config-item q3">
+                                <div class="queue-config-header">
+                                    <h4>Queue 3 (Lowest Priority)</h4>
+                                    <span class="queue-badge" style="background:#10b981; color:white;">FCFS</span>
+                                </div>
+                                <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Executes batch/CPU-bound jobs using First-Come, First-Served until completion or preemption.</p>
+                            </div>
+
+                            <!-- Starvation Aging Config -->
+                            <div class="form-group" style="margin-top:0.5rem; margin-bottom:0;">
+                                <label class="form-label" for="boostInterval" style="display:flex; justify-content:space-between;">
+                                    <span>Priority Boost Interval (S) - Aging:</span>
+                                    <span style="color:var(--text-muted);">(0 = disabled)</span>
+                                </label>
+                                <input type="number" id="boostInterval" class="form-input" min="0" max="100" value="0" placeholder="e.g. 16 or 0 for off">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Process Input Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">📋</span>
+                            Process Input Workload
+                        </div>
+                        <button class="btn btn-danger btn-sm" id="clearProcessesBtn" title="Clear all processes">Clear All</button>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Preset Scenarios -->
+                        <div class="presets-bar">
+                            <span class="preset-title">Load Sample:</span>
+                            <select id="scenarioPresetSelect" class="form-select" style="flex:1; min-width: 180px;">
+                                <option value="classic">1. Classic Academic Demo (4 Jobs)</option>
+                                <option value="preemption">2. Higher-Priority Preemption Demo</option>
+                                <option value="starvation_boost">3. Starvation &amp; Priority Boost (Aging)</option>
+                                <option value="interactive_vs_batch">4. Interactive vs Batch Workload</option>
+                                <option value="textbook_silberschatz">5. Textbook Silberschatz Example</option>
+                            </select>
+                        </div>
+
+                        <!-- Manual Add Form -->
+                        <form id="addProcessForm" style="margin-bottom: 1.25rem;">
+                            <div class="input-row">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="processId">Process ID</label>
+                                    <input type="text" id="processId" class="form-input" placeholder="e.g. P1" value="P5">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="arrivalTime">Arrival Time</label>
+                                    <input type="number" id="arrivalTime" class="form-input" min="0" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="burstTime">Burst Time</label>
+                                    <input type="number" id="burstTime" class="form-input" min="1" value="4">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="height: 38px;">
+                                    + Add
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Process Table -->
+                        <div class="table-responsive" style="max-height: 220px;">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Process ID</th>
+                                        <th>Arrival</th>
+                                        <th>Burst</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="processTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Simulation Playback Controls Bar -->
+            <div class="control-bar">
+                <div class="control-playback">
+                    <button class="btn btn-secondary btn-icon" id="stepBackBtn" title="Step Backward (t - 1)">⏮️</button>
+                    <button class="btn btn-primary" id="playPauseBtn" style="min-width: 110px;">
+                        <span id="playIcon">▶️</span>
+                        <span id="playText">Play</span>
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="stepForwardBtn" title="Step Forward (t + 1)">⏭️</button>
+                    <button class="btn btn-secondary btn-icon" id="resetBtn" title="Reset Simulation (t = 0)">🔄</button>
+                    <button class="btn btn-secondary btn-icon" id="jumpEndBtn" title="Jump to Completion">⏩</button>
+                </div>
+
+                <!-- Digital Clock Display -->
+                <div class="timer-display">
+                    <span class="timer-label">Simulation Time:</span>
+                    <span class="timer-value" id="currentTimeDisplay">t = 0</span>
+                </div>
+
+                <!-- Speed Control -->
+                <div class="speed-control">
+                    <span>Speed:</span>
+                    <input type="range" id="playbackSpeed" min="1" max="4" value="2" step="1" style="cursor:pointer; width:90px;">
+                    <span id="speedLabel" style="font-weight:700; color:#38bdf8; min-width:30px;">1.0x</span>
+                </div>
+            </div>
+
+            <!-- Live Multi-Queue Visualizer & CPU Core -->
+            <div class="simulation-board">
+
+                <!-- CPU Execution Core Widget -->
+                <div class="cpu-core-card" id="cpuCoreCard">
+                    <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:0.75rem; letter-spacing:0.05em;">
+                        CPU Core (Active Processor)
+                    </div>
+
+                    <div class="cpu-chip-visual">
+                        <div class="cpu-active-pid" id="cpuActivePid">IDLE</div>
+                        <div class="cpu-active-sub" id="cpuActiveSub">Waiting for job...</div>
+                    </div>
+
+                    <div class="cpu-quantum-meter">
+                        <div class="meter-label">
+                            <span>Quantum Slice Usage:</span>
+                            <span id="cpuQuantumLabel" style="font-family:var(--font-mono); font-weight:700;">0 / 2</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="cpuProgressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Level Feedback Queues Dynamic Tracks -->
+                <div class="queues-wrapper">
+
+                    <!-- Queue 1 (High Priority) -->
+                    <div class="queue-row" id="queueRow1">
+                        <div class="queue-header-info">
+                            <div class="queue-title-text" style="color:#60a5fa;">
+                                <span>⚡</span>
+                                <span id="q1Label">Queue 1 (High) - RR [TQ = 2]</span>
+                            </div>
+                            <div class="queue-meta">New arrivals enter here</div>
+                        </div>
+                        <div class="queue-track" id="queueTrack1">
+                            <!-- Populated with process pills -->
+                        </div>
+                    </div>
+
+                    <!-- Queue 2 (Medium Priority) -->
+                    <div class="queue-row" id="queueRow2">
+                        <div class="queue-header-info">
+                            <div class="queue-title-text" style="color:#a78bfa;">
+                                <span>⏱️</span>
+                                <span id="q2Label">Queue 2 (Medium) - RR [TQ = 4]</span>
+                            </div>
+                            <div class="queue-meta">Jobs demoted from Queue 1</div>
+                        </div>
+                        <div class="queue-track" id="queueTrack2">
+                            <!-- Populated with process pills -->
+                        </div>
+                    </div>
+
+                    <!-- Queue 3 (Lowest Priority) -->
+                    <div class="queue-row" id="queueRow3">
+                        <div class="queue-header-info">
+                            <div class="queue-title-text" style="color:#34d399;">
+                                <span>📦</span>
+                                <span>Queue 3 (Low) - FCFS</span>
+                            </div>
+                            <div class="queue-meta">Long batch processes</div>
+                        </div>
+                        <div class="queue-track" id="queueTrack3">
+                            <!-- Populated with process pills -->
+                        </div>
+                    </div>
+
+                    <!-- Completed Processes Tray -->
+                    <div class="completed-tray">
+                        <div class="completed-tray-title">
+                            <span>✅ Completed:</span>
+                        </div>
+                        <div class="completed-pills-list" id="completedTrack">
+                            <span class="queue-empty-text">None</span>
+                        </div>
+                    </div>
+
+                    <!-- Event Log Terminal -->
+                    <div class="log-card" id="eventLogTerminal">
+                        <!-- Populated with simulation events -->
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== TAB 2: GANTT & METRICS ==================== -->
+        <section id="tab-analytics" class="tab-content">
+
+            <!-- Summary Cards -->
+            <div class="grid-5-metrics">
+
+                <!-- Avg Turnaround Time -->
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <span class="metric-title">Avg Turnaround Time</span>
+                        <div class="metric-icon">⏱️</div>
+                    </div>
+                    <div class="metric-value">
+                        <span id="avgTAT">0</span><span class="metric-unit">ms</span>
+                    </div>
+                    <div class="metric-formula">Avg(Completion - Arrival)</div>
+                </div>
+
+                <!-- Avg Waiting Time -->
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <span class="metric-title">Avg Waiting Time</span>
+                        <div class="metric-icon">⏳</div>
+                    </div>
+                    <div class="metric-value">
+                        <span id="avgWT">0</span><span class="metric-unit">ms</span>
+                    </div>
+                    <div class="metric-formula">Avg(Turnaround - Burst)</div>
+                </div>
+
+                <!-- Avg Response Time -->
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <span class="metric-title">Avg Response Time</span>
+                        <div class="metric-icon">⚡</div>
+                    </div>
+                    <div class="metric-value">
+                        <span id="avgRT">0</span><span class="metric-unit">ms</span>
+                    </div>
+                    <div class="metric-formula">Avg(First Start - Arrival)</div>
+                </div>
+
+                <!-- CPU Utilization -->
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <span class="metric-title">CPU Utilization</span>
+                        <div class="metric-icon">📊</div>
+                    </div>
+                    <div class="metric-value">
+                        <span id="cpuUtil">0%</span>
+                    </div>
+                    <div class="metric-formula">(Busy Time / Total Time) × 100</div>
+                </div>
+
+                <!-- Throughput -->
+                <div class="metric-card">
+                    <div class="metric-card-header">
+                        <span class="metric-title">Throughput</span>
+                        <div class="metric-icon">🚀</div>
+                    </div>
+                    <div class="metric-value">
+                        <span id="throughputVal">0</span><span class="metric-unit">proc/t</span>
+                    </div>
+                    <div class="metric-formula">Completed / Total Time</div>
+                </div>
+
+            </div>
+
+            <!-- Gantt Chart Card -->
+            <div class="gantt-wrapper">
+                <div class="card-title" style="margin-bottom:0.75rem;">
+                    <span class="icon">📈</span>
+                    CPU Execution Gantt Chart
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+                    Chronological timeline of CPU allocation. Each block represents continuous execution within a specific queue priority level.
+                </p>
+
+                <!-- Gantt Bars Container -->
+                <div class="gantt-chart" id="ganttChartArea">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Gantt Time Axis Ticks -->
+                <div class="gantt-timeline-ticks" id="ganttTicksArea">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Performance Metrics Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">📑</span>
+                        Detailed Process Performance Analysis
+                    </div>
+                    <span class="queue-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">Standard OS Metrics</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Process ID</th>
+                                    <th>Arrival Time (AT)</th>
+                                    <th>Burst Time (BT)</th>
+                                    <th>Start Time (ST)</th>
+                                    <th>Completion Time (CT)</th>
+                                    <th>Turnaround Time (TAT)</th>
+                                    <th>Waiting Time (WT)</th>
+                                    <th>Response Time (RT)</th>
+                                    <th>Final Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metricsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Formulas Explanations Box -->
+                    <div class="callout callout-info" style="margin-top:1.5rem; margin-bottom:0;">
+                        <strong>Standard Operating System Formulas Applied:</strong>
+                        <ul style="margin-left: 1.25rem; margin-top: 0.5rem; font-size: 0.88rem;">
+                            <li><strong>Turnaround Time (TAT):</strong> <code>TAT = Completion Time (CT) - Arrival Time (AT)</code></li>
+                            <li><strong>Waiting Time (WT):</strong> <code>WT = Turnaround Time (TAT) - Burst Time (BT)</code></li>
+                            <li><strong>Response Time (RT):</strong> <code>RT = First Start Time (ST) - Arrival Time (AT)</code></li>
+                            <li><strong>CPU Utilization (%):</strong> <code>(CPU Busy Time / Total Simulation Time) × 100</code></li>
+                            <li><strong>Throughput:</strong> <code>Number of Completed Processes / Total Simulation Time</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ==================== TAB 3: LEARN MLFQ ==================== -->
+        <section id="tab-learn" class="tab-content">
+
+            <div class="hero-card" style="margin-bottom:1.5rem;">
+                <h2 style="font-size:1.6rem; margin-bottom:0.5rem;">Operating Systems Theory &amp; Viva Voce Guide</h2>
+                <p>Complete conceptual breakdown of the Multilevel Feedback Queue (MLFQ) CPU scheduling algorithm, comparison with traditional schedulers, and step-by-step trace.</p>
+            </div>
+
+            <!-- 10 Core Concepts Accordion Grid -->
+            <div class="learn-grid" id="learnConceptsContainer">
+                <!-- Populated dynamically from learn.js -->
+            </div>
+
+            <!-- Step-by-Step Walkthrough Card -->
+            <div class="card" style="margin-top:1.5rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">🚶‍♂️</span>
+                        Step-by-Step Algorithm Walkthrough Example
+                    </div>
+                    <span class="queue-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">Tracing Guide</span>
+                </div>
+                <div class="card-body">
+                    <p style="color:var(--text-secondary); margin-bottom:1.5rem; font-size:0.9rem;">
+                        Follow this concrete execution trace for faculty demonstration to explain exactly why and when processes are demoted or preempted.
+                    </p>
+                    <div id="walkthroughContainer">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viva Voce Frequently Asked Questions -->
+            <div class="card" style="margin-top:1.5rem;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">🎓</span>
+                        End-Semester Viva Voce Questions &amp; Answers
+                    </div>
+                </div>
+                <div class="card-body" style="font-size:0.9rem; color:var(--text-secondary);">
+                    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+                        <div>
+                            <strong style="color:var(--text-primary); display:block; margin-bottom:0.25rem;">Q1: Why is MLFQ called an "adaptive" scheduler?</strong>
+                            <span>Because it requires zero prior knowledge of process burst times! It observes process behavior at runtime: interactive processes naturally remain in top queues because they voluntarily yield the CPU, while CPU-bound processes are demoted to lower queues.</span>
+                        </div>
+                        <div>
+                            <strong style="color:var(--text-primary); display:block; margin-bottom:0.25rem;">Q2: What is the convoy effect, and does MLFQ solve it?</strong>
+                            <span>The convoy effect happens in FCFS when many short processes get stuck waiting behind one long, CPU-heavy process. MLFQ completely eliminates the convoy effect by placing new short jobs into Queue 1, preempting the long process.</span>
+                        </div>
+                        <div>
+                            <strong style="color:var(--text-primary); display:block; margin-bottom:0.25rem;">Q3: How does Priority Boosting prevent starvation?</strong>
+                            <span>A long job stuck in Queue 3 might never run if new short jobs constantly arrive in Queue 1. A periodic Priority Boost resets all processes to Queue 1 after time <em>S</em>, ensuring every process makes forward progress.</span>
+                        </div>
+                        <div>
+                            <strong style="color:var(--text-primary); display:block; margin-bottom:0.25rem;">Q4: Why do lower queues have larger time quanta?</strong>
+                            <span>Processes in lower queues are compute-intensive batch jobs. Giving them larger time quanta (or FCFS) maximizes CPU throughput by minimizing the operating system overhead of frequent context switches.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p><strong>MLFQ CPU SCHEDULER</strong> | B.Tech Computer Science &amp; Engineering | Operating Systems Project</p>
+        <p style="margin-top:0.25rem; font-size:0.78rem;">Designed for Interactive CPU Scheduling Demonstrations, Gantt Chart Generation, and Performance Evaluation.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/mlfq.js"></script>
+    <script src="js/samples.js"></script>
+    <script src="js/learn.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
